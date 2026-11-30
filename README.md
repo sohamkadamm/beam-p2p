@@ -127,6 +127,17 @@ npm run start:https   # https://<your-wifi-ip>:3000
 
 The phone shows a certificate warning the first time. Tap *Advanced → Proceed*. For the real demo, use the deployed HTTPS link instead.
 
+### Phone pairs but files won't transfer (phone hotspot)
+
+**Symptom:** with the laptop connected to the phone's own hotspot, the QR code and **Allow** work, but the direct connection never starts.
+
+**Why:** two things block the direct route at once.
+
+1. Chrome hides each device's local IP behind a random `.local` name, and phone hotspots usually don't pass the multicast DNS (mDNS) lookups needed to resolve it.
+2. STUN then reports the same public address for both devices, because they share one mobile-data connection. Carrier NAT almost never lets traffic loop back to that address (no hairpinning).
+
+**Fix:** add a TURN relay (see `TURN_*` in the configuration below; a free [Metered](https://www.metered.ca/stun-turn) account works). When the direct route fails, the browsers relay through TURN. The relay only forwards packets that are already encrypted (DTLS), so it can't read the files. Keep the credentials in `server/.env`, which is git-ignored, and never commit them.
+
 ### MySQL (optional)
 
 Without a database, logs are kept in memory and everything still works. To store them in MySQL:
@@ -156,7 +167,7 @@ Tables are created automatically on start. The schema is also in `database/schem
 ## Deploy free on Render
 
 1. Push this repo to GitHub.
-2. On [render.com](https://render.com), **New → Blueprint**, pick the repo. `render.yaml` sets everything up and asks you for an `ADMIN_PASSWORD`.
+2. On [render.com](https://render.com), **New → Blueprint**, pick the repo. `render.yaml` sets everything up and asks you for an `ADMIN_PASSWORD` and the three `TURN_*` values (see below).
 3. After the first deploy, add the environment variable `PUBLIC_URL` = your Render URL (e.g. `https://beam-p2p.onrender.com`).
 
 Render's free tier sleeps after 15 minutes idle; open the site a minute before presenting so it wakes up.

@@ -14,3 +14,10 @@ services:
         sync: false        # Render asks you to type it in
       - key: SESSION_SECRET
         generateValue: true
+      # TURN relay for networks that block direct links (Metered free tier); Render asks for each value
+      - key: TURN_URLS
+        sync: false
+      - key: TURN_USERNAME
+        sync: false
+      - key: TURN_CREDENTIAL
+        sync: false
