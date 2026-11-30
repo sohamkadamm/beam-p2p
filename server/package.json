@@ -6,7 +6,8 @@
   "scripts": {
     "start": "node src/index.js",
     "dev": "node --watch src/index.js",
-    "start:https": "HTTPS=true node src/index.js"
+    "start:https": "HTTPS=true node src/index.js",
+    "test": "node --test"
   },
   "author": "",
   "license": "MIT",

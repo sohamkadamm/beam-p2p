@@ -17,7 +17,7 @@ services:
       # TURN relay for networks that block direct links (Metered free tier); Render asks for each value
       - key: TURN_URLS
         sync: false
-      - key: TURN_USERNAME
+      - key: METERED_DOMAIN
         sync: false
-      - key: TURN_CREDENTIAL
+      - key: METERED_SECRET_KEY
         sync: false

@@ -160,19 +160,21 @@ Tables are created automatically on start. The schema is also in `database/schem
 | `PUBLIC_URL` | auto | Address put in the QR (set when deployed) |
 | `HTTPS` | `false` | Local HTTPS with a self-signed certificate |
 | `DB_HOST`, `DB_PORT`, `DB_USER`, `DB_PASSWORD`, `DB_NAME`, `DB_SSL` | — | MySQL connection |
-| `TURN_URLS`, `TURN_USERNAME`, `TURN_CREDENTIAL` | — | Optional TURN relay |
+| `TURN_URLS` | — | Optional TURN relay addresses |
+| `METERED_DOMAIN`, `METERED_SECRET_KEY` | — | Recommended relay login: the server creates Metered passwords that expire after 6 hours and rotates them. The secret key never reaches the browser. |
+| `TURN_USERNAME`, `TURN_CREDENTIAL` | — | Fixed relay login, used only without the two above. Anyone can copy it from `/api/ice-config`. |
 
 ---
 
 ## Deploy free on Render
 
 1. Push this repo to GitHub.
-2. On [render.com](https://render.com), **New → Blueprint**, pick the repo. `render.yaml` sets everything up and asks you for an `ADMIN_PASSWORD` and the three `TURN_*` values (see below).
+2. On [render.com](https://render.com), **New → Blueprint**, pick the repo. `render.yaml` sets everything up and asks you for an `ADMIN_PASSWORD`, `TURN_URLS`, `METERED_DOMAIN` and `METERED_SECRET_KEY` (see below).
 3. After the first deploy, add the environment variable `PUBLIC_URL` = your Render URL (e.g. `https://beam-p2p.onrender.com`).
 
 Render's free tier sleeps after 15 minutes idle; open the site a minute before presenting so it wakes up.
 
-**TURN relay (optional, free):** create a free account at [metered.ca](https://www.metered.ca/stun-turn), copy the TURN URLs, username and credential into `TURN_URLS`, `TURN_USERNAME`, `TURN_CREDENTIAL`. Beam then connects even when one device is on mobile data and the other on a strict network.
+**TURN relay (optional, free):** create a free account at [metered.ca](https://www.metered.ca/stun-turn), set `TURN_URLS`, and copy the **Metered domain** and **Secret key** from **Developers** in the Metered dashboard into `METERED_DOMAIN` and `METERED_SECRET_KEY`. Beam then connects even when one device is on mobile data and the other on a strict network.
 
 ---
 

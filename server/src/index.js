@@ -11,6 +11,7 @@ import { RoomManager } from './rooms.js';
 import { createStore } from './store.js';
 import { loadOrCreateCert } from './cert.js';
 import { createAdmin } from './admin.js';
+import { createTurn } from './turn.js';
 import { timingSafeEqual } from 'node:crypto';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
@@ -23,6 +24,7 @@ const CLIENT_DIST = path.resolve(__dirname, '../../client/dist');
 const store = await createStore(env);
 const rooms = new RoomManager({ ttlMs: ROOM_TTL_MS });
 const admin = createAdmin(env);
+const turn = createTurn(env);
 
 /* ------------------------------------------------------------------ */
 /* HTTP API                                                            */
@@ -43,16 +45,11 @@ app.get('/api/config', (req, res) => {
 });
 
 /** STUN/TURN servers the browsers use to find a route to each other. */
-app.get('/api/ice-config', (_req, res) => {
+app.get('/api/ice-config', async (_req, res) => {
   const iceServers = [{ urls: ['stun:stun.l.google.com:19302', 'stun:stun1.l.google.com:19302'] }];
-  if (env.TURN_URLS) {
-    iceServers.push({
-      urls: env.TURN_URLS.split(',').map((s) => s.trim()).filter(Boolean),
-      username: env.TURN_USERNAME,
-      credential: env.TURN_CREDENTIAL,
-    });
-  }
-  res.json({ iceServers });
+  const relay = await turn.iceServer();
+  if (relay) iceServers.push(relay);
+  res.set('Cache-Control', 'no-store').json({ iceServers });
 });
 
 app.post('/api/admin/login', admin.login);
